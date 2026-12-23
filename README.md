@@ -19,7 +19,7 @@ Ubuntu 24.04 / ROS 2 Jazzy で動作する、ルートディレクトリ (`/`) �
 
 ```bash
 $ cd ~/ros2_ws
-$colcon build --packages-select disk_monitor
+$ colcon build --packages-select disk_monitor
 $ source ~/ros2_ws/install/setup.bash
 ```
 
@@ -36,7 +36,7 @@ $ ros2 run disk_monitor disk_usage_publisher
 ### トピックの確認（別ターミナル）
 
 ```bash
-$source ~/ros2_ws/install/setup.bash
+$ source ~/ros2_ws/install/setup.bash
 $ ros2 topic echo /disk_usage
 ```
 
