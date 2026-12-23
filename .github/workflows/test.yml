@@ -4,22 +4,26 @@ on: [push, pull_request]
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
-    container:
-      image: ros:jazzy-ros-base
+    runs-on: ubuntu-latest
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: ros2_ws/src/disk_monitor
       - name: Build package
         run: |
           source /opt/ros/jazzy/setup.bash
-          cd ros2_ws
+          mkdir -p ~/ros2_ws/src
+          ln -s "$GITHUB_WORKSPACE" ~/ros2_ws/src/disk_monitor
+          cd ~/ros2_ws
           colcon build --packages-select disk_monitor
       - name: Test node and topic
         run: |
           source /opt/ros/jazzy/setup.bash
-          source ros2_ws/install/setup.bash
-          timeout 10 ros2 run disk_monitor disk_usage_publisher &
+          source ~/ros2_ws/install/setup.bash
+          ros2 run disk_monitor disk_usage_publisher &
+          NODE_PID=$!
           sleep 3
-          timeout 5 ros2 topic echo --once /disk_usage
+          timeout 5 ros2 topic echo /disk_usage --once
+          kill $NODE_PID || true
